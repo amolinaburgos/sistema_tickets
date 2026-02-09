@@ -1,0 +1,94 @@
+k{% extends 'base.html' %}
+{% block content %}
+
+<div class="row mb-4 text-center">
+    <div class="col-md-4">
+        <div class="card bg-dark text-white card-counter border-danger shadow-sm">
+            <div class="card-body">
+                <h6 class="text-uppercase small">Abiertos</h6>
+                <h2 class="fw-bold">{{ stats.abiertos }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-dark text-white card-counter border-warning shadow-sm">
+            <div class="card-body">
+                <h6 class="text-uppercase small">En Progreso</h6>
+                <h2 class="fw-bold text-warning">{{ stats.proceso }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-dark text-white card-counter border-success shadow-sm">
+            <div class="card-body">
+                <h6 class="text-uppercase small">Finalizados</h6>
+                <h2 class="fw-bold text-success">{{ stats.cerrados }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if mis_equipos %}
+<div class="mb-4">
+    <h5 class="text-info mb-3">💻 Mis Equipos Asignados</h5>
+    <div class="row">
+        {% for e in mis_equipos %}
+        <div class="col-md-4">
+            <div class="card bg-dark border-info mb-2">
+                <div class="card-body p-2 px-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong class="text-white">{{ e.nombre }}</strong><br>
+                            <small class="text-secondary">{{ e.modelo }} | S/N: {{ e.serie }}</small>
+                        </div>
+                        <span class="badge bg-info text-dark">{{ e.tipo|upper }}</span>
+                    </div>
+                    <div class="mt-2 small text-muted">
+                        CPU: {{ e.procesador }} | RAM: {{ e.ram }}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="text-white">Tickets Recientes</h4>
+    <a href="{% url 'crear_ticket' %}" class="btn btn-primary btn-sm">+ NUEVA SOLICITUD</a>
+</div>
+
+<div class="card bg-dark border-secondary">
+    <div class="card-body p-0">
+        <table class="table table-dark table-hover mb-0">
+            <thead>
+                <tr class="text-secondary small">
+                    <th class="ps-4">ID</th>
+                    <th>ASUNTO</th>
+                    {% if user.is_staff %}<th>CLIENTE</th>{% endif %}
+                    <th>ESTADO</th>
+                    <th class="text-center">ACCION</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in tickets %}
+                <tr>
+                    <td class="ps-4">#{{ t.id }}</td>
+                    <td class="fw-bold text-white">{{ t.titulo }}</td>
+                    {% if user.is_staff %}<td class="text-info">@{{ t.creado_por.username }}</td>{% endif %}
+                    <td>
+                        <span class="badge {% if t.estado == 'abierto' %}badge-abierto{% elif t.estado == 'proceso' %}badge-proceso{% else %}badge-cerrado{% endif %}">
+                            {{ t.estado|upper }}
+                        </span>
+                    </td>
+                    <td class="text-center">
+                        <a href="{% url 'detalle_ticket' t.id %}" class="btn btn-sm btn-outline-light">Gestionar</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

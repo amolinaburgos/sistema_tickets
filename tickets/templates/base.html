@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Tickets</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #121212; color: #e0e0e0; }
+        .navbar { background-color: #000 !important; border-bottom: 3px solid #dc3545; } /* Borde Rojo */
+        .btn-primary { background-color: #0056b3; border: none; } /* Azul */
+        .btn-primary:hover { background-color: #004494; }
+        .card { background-color: #1e1e1e; border: 1px solid #333; color: white; }
+        .table { color: #e0e0e0; }
+	.badge-abierto { background-color: #dc3545 !important; color: white; } /* Rojo */
+	.badge-proceso { background-color: #ffc107 !important; color: black; } /* Amarillo */
+	.badge-cerrado { background-color: #198754 !important; color: white; } /* Verde */
+
+/* Estilo para las tarjetas de contador */
+	.card-counter { border-bottom: 4px solid; }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-dark mb-4">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="{% url 'lista_tickets' %}">
+                <span style="color: #dc3545;">TAD </span> TICKET <span style="color: #0056b3;">Support</span>
+            </a>
+            <div class="d-flex">
+                {% if user.is_authenticated %}
+                    <span class="navbar-text me-3">Hola, {{ user.username }}</span>
+                    <form action="{% url 'logout' %}" method="post" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline-light btn-sm">Salir</button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+    <div class="container">
+        {% block content %}{% endblock %}
+    </div>
+</body>
+</html>

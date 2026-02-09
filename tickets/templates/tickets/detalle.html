@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4 border-primary">
+            <div class="card-header bg-dark d-flex justify-content-between align-items-center">
+                <h4 class="text-white mb-0">{{ ticket.titulo }}</h4>
+		<span class="badge {% if ticket.estado == 'abierto' %}badge-abierto{% elif ticket.estado == 'proceso' %}badge-proceso{% else %}badge-cerrado{% endif %}">
+		    {{ ticket.estado|upper }}
+		</span>
+            </div>
+            <div class="card-body">
+                <p class="text-secondary small">Creado por <span class="text-info">@{{ ticket.creado_por }}</span> el {{ ticket.fecha_creacion }}</p>
+                <hr class="border-secondary">
+                <p class="lead text-white">{{ ticket.descripcion }}</p>
+            </div>
+        </div>
+
+
+
+<div class="card">
+    <div class="card-body">
+        <h3>Detalle del Ticket #{{ ticket.id }}</h3>
+        <p><strong>Descripción:</strong> {{ ticket.descripcion }}</p>
+        
+        <hr>
+        
+        <p>
+            <strong>Atendido por:</strong> 
+            {% if ticket.tecnico %}
+                {{ ticket.tecnico.first_name }} {{ ticket.tecnico.last_name }} 
+                <small>({{ ticket.tecnico.username }})</small>
+            {% else %}
+                <em>Pendiente de asignación</em>
+            {% endif %}
+        </p>
+
+        {% if ticket.estado == 'Finalizado' %}
+            <p><strong>Finalizado el:</strong> {{ ticket.fecha_finalizacion }}</p>
+        {% endif %}
+    </div>
+</div>
+
+
+
+
+        <h5 class="text-primary mb-3">Respuestas y Soluciones</h5>
+        {% for c in ticket.comentarios.all %}
+        <div class="card mb-2 {% if c.autor.is_staff %}border-info{% else %}border-secondary{% endif %} bg-dark">
+            <div class="card-body p-3">
+                <div class="d-flex justify-content-between">
+                    <strong class="{% if c.autor.is_staff %}text-info{% else %}text-warning{% endif %}">
+                        {% if c.autor.is_staff %}🛠 Soporte: {% endif %}@{{ c.autor.username }}
+                    </strong>
+                    <small class="text-secondary">{{ c.fecha_creacion|date:"d M, H:i" }}</small>
+                </div>
+                <p class="mb-0 mt-2 text-white">{{ c.texto }}</p>
+            </div>
+        </div>
+        {% empty %}
+        <p class="text-secondary italic">No hay respuestas aún.</p>
+        {% endfor %}
+
+        {% if ticket.estado != 'cerrado' %}
+        <form method="POST" class="mt-4">
+            {% csrf_token %}
+            <textarea name="comentario" class="form-control bg-dark text-white border-primary mb-2" rows="3" placeholder="Escribe una respuesta o solución..."></textarea>
+            <button type="submit" class="btn btn-primary fw-bold">Enviar Respuesta</button>
+        </form>
+        {% else %}
+        <div class="alert alert-secondary mt-4">Este ticket está cerrado y no admite más comentarios.</div>
+        {% endif %}
+    </div>
+
+    <div class="col-md-4">
+        <div class="card bg-dark border-secondary">
+            <div class="card-header text-white fw-bold border-secondary text-center">ADMINISTRACIÓN</div>
+            <div class="card-body">
+                <a href="{% url 'lista_tickets' %}" class="btn btn-outline-light w-100 mb-3">← Volver a la lista</a>
+                
+                {% if user.is_staff and ticket.estado != 'cerrado' %}
+                <form action="{% url 'cerrar_ticket' ticket.id %}" method="POST">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger w-100 fw-bold">CERRAR TICKET</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
